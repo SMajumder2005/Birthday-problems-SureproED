@@ -89,55 +89,14 @@ stateDiagram-v2
 * The external `reset` is asynchronous to both clocks, so it is passed through one `reset_sync` per domain. It asserts immediately and releases synchronously on each clock.
 * The two controllers share only `full`, `empty`, and the FIFO data path. They never see each other's state.
 
-## Running the simulation
 
-Icarus Verilog:
 
-```
-mkdir -p sim && cd sim
-iverilog -g2005 -Wall -o fifo_sim ../rtl/*.v ../tb/tb_async_fifo.v
-vvp fifo_sim
-cd ..
-python3 scripts/plot_waves.py sim/fifo_waveform.vcd docs
-```
-
-The VCD (`fifo_waveform.vcd`) can also be opened in GTKWave. Each case lives under `tb_async_fifo.case1`, `case2`, `case3`.
-
-## Verification
-
-Each case runs for 20 us after reset release. The testbench checks:
-
-1. Write sequence on the FIFO input is `0,1,2,3,0,...`.
-2. Read sequence at the output matches the expected pattern (`error_count == 0`).
-3. No accepted write while `full` is high.
-4. No accepted read while `empty` is high.
-5. Occupancy never leaves 0..64.
-6. No loss or duplication: `writes accepted == reads completed + words left in FIFO`.
-7. `full` and `empty` activity is recorded for each clock ratio.
-
-### Results
-
-| | Case 1 (100 / 100 MHz) | Case 2 (100 / 75 MHz) | Case 3 (75 / 100 MHz) |
-|---|---|---|---|
-| Writes accepted | 1997 | 1555 | 1497 |
-| Reads completed | 1992 | 1494 | 1493 |
-| Words left in FIFO | 5 | 61 | 4 |
-| Max occupancy | 5 / 64 | 61 / 64 | 3 / 64 |
-| FULL observed | No | Yes (221 of 2000 clkA cycles) | No |
-| EMPTY observed | Yes (7 of 2000 clkB cycles, start-up only) | Yes (5 of 1500 clkB cycles, start-up only) | Yes (257 of 2000 clkB cycles) |
-| Write while FULL | 0 | 0 | 0 |
-| Read while EMPTY | 0 | 0 | 0 |
-| Sequence errors | 0 | 0 | 0 |
-| Result | PASS | PASS | PASS |
 
 ### Waveforms
 
 Each figure shows `clkA`, `clkB`, `wr_en`, `wr_data`, `full`, `rd_en`, `rd_data`, `empty` and the FIFO occupancy, at start-up and in steady state.
 
-![Case 1](docs/case1_waveform.png)
-![Case 2](docs/case2_waveform.png)
-![Case 3](docs/case3_waveform.png)
-![Occupancy](docs/occupancy_overview.png)
+
 
 ## Observations
 
